@@ -1,0 +1,495 @@
+/* public/style.css */
+
+/* --- 1. 全局基础 --- */
+body, html { 
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    overflow: hidden; 
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    background: #050505; 
+    color: white;
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+
+.game-container { 
+    display: flex; flex-direction: column; height: 100vh; width: 100vw; z-index: 1;
+    padding-bottom: env(safe-area-inset-bottom); 
+}
+
+/* --- 2. 区域与呼吸背景 (升级版) --- */
+.zone { 
+    flex: 1; display: flex; flex-direction: column; 
+    justify-content: center; align-items: center; 
+    position: relative; overflow: hidden; 
+}
+
+/* 敌方 (红) */
+.opponent-zone { 
+    background: radial-gradient(circle at 50% 0%, #2a0505 0%, #000000 90%);
+    border-bottom: 1px solid rgba(255, 50, 50, 0.15);
+}
+.opponent-zone::before {
+    content: ''; position: absolute; top: -20%; left: -20%; width: 140%; height: 140%;
+    background: radial-gradient(circle, rgba(255, 20, 20, 0.15), transparent 70%);
+    /* 呼吸动画 */
+    animation: breatheRed 4s ease-in-out infinite alternate;
+    z-index: 0;
+}
+
+/* 我方 (蓝) */
+.player-zone { 
+    background: radial-gradient(circle at 50% 100%, #05102a 0%, #000000 90%);
+}
+.player-zone::before {
+    content: ''; position: absolute; bottom: -20%; right: -20%; width: 140%; height: 140%;
+    background: radial-gradient(circle, rgba(40, 100, 255, 0.15), transparent 70%);
+    /* 呼吸动画 */
+    animation: breatheBlue 4s ease-in-out infinite alternate-reverse;
+    z-index: 0;
+}
+
+/* 呼吸动画关键帧 */
+@keyframes breatheRed {
+    0% { transform: scale(1); opacity: 0.4; }
+    100% { transform: scale(1.3); opacity: 0.7; }
+}
+@keyframes breatheBlue {
+    0% { transform: scale(1); opacity: 0.4; }
+    100% { transform: scale(1.3); opacity: 0.7; }
+}
+
+/* --- 3. 分数牌 (布局调整：统一移至左上角) --- */
+.info-tag { 
+    position: absolute; 
+    padding: 6px 16px; 
+    font-weight: 700; font-size: 14px; letter-spacing: 1px;
+    border-radius: 20px;
+    backdrop-filter: blur(12px);
+    z-index: 20;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+/* 敌方分数：红区左上角 */
+.opponent-zone .info-tag { 
+    top: 20px; left: 15px; 
+    background: rgba(255, 50, 50, 0.1);
+    border: 1px solid rgba(255, 80, 80, 0.3);
+    color: #ffcccc;
+}
+
+/* 我方分数：蓝区左上角 (稍微往下一点，避开分割线) */
+.player-zone .info-tag { 
+    top: 20px; left: 15px;   
+    background: rgba(50, 150, 255, 0.1);
+    border: 1px solid rgba(80, 180, 255, 0.3);
+    color: #cceeff;
+}
+
+/* --- 4. 头像系统 --- */
+.big-icon { 
+    font-size: 90px; filter: drop-shadow(0 0 25px rgba(255, 50, 50, 0.2)); 
+    transition: transform 0.2s; z-index: 10; position: relative;
+}
+.small-avatar {
+    font-size: 50px; 
+    /* 沉底，留出安全距离 */
+    margin-bottom: max(10px, env(safe-area-inset-bottom)); 
+    filter: drop-shadow(0 0 15px rgba(50, 100, 255, 0.3)); 
+    z-index: 10; position: relative; cursor: default; transition: transform 0.2s;
+}
+
+/* 状态动画 */
+.winner-anim { transform: scale(1.2); filter: drop-shadow(0 0 30px #ffd700); }
+.loser-anim { opacity: 0.5; transform: scale(0.8) grayscale(100%); }
+.shake-anim { animation: shake 0.3s ease-in-out; }
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px) rotate(-5deg); }
+    75% { transform: translateX(8px) rotate(5deg); }
+}
+
+/* --- 5. 操作按钮 (液态玻璃) --- */
+.controls { 
+    display: flex; gap: 25px; 
+    margin-bottom: 20px; /* 稍微上提 */
+    z-index: 20; align-items: center; 
+}
+.hidden { display: none !important; }
+
+.btn-move { 
+    width: 72px; height: 72px; border-radius: 50%; 
+    /* 统一蓝色液态玻璃样式 */
+    background: rgba(60, 120, 255, 0.15);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(120, 180, 255, 0.3);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), inset 0 0 15px rgba(255,255,255,0.05);
+    
+    font-size: 30px; cursor: pointer; transition: all 0.1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.btn-move:active { transform: scale(0.9); background: rgba(60, 120, 255, 0.3); }
+
+/* 结果大字 */
+.my-result-display { font-size: 90px; display: none; filter: drop-shadow(0 0 20px rgba(255,255,255,0.4)); }
+
+/* --- 6. 中间 HUD (绝对居中) --- */
+.center-hud { 
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 200; 
+    background: rgba(10, 10, 10, 0.8); backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: white; padding: 10px 30px; border-radius: 50px; 
+    font-size: 16px; font-weight: 600; pointer-events: none; 
+    text-align: center; white-space: nowrap; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* --- ★★★ 聊天组件 (Morphing Effect) ★★★ --- */
+
+.chat-widget {
+    position: fixed;
+    /* 定位在屏幕右侧偏下的位置 (大拇指热区) */
+    top: 80%;
+    right: 20px;
+    transform: translateY(-50%); /* 垂直居中锚点 */
+    
+    /* 默认状态 (收起)：是一个圆形的按钮 */
+    width: 60px;
+    height: 60px;
+    border-radius: 30px; /* 圆形 */
+    
+    /* 玻璃质感背景 (蓝色液态) */
+    background: rgba(20, 20, 35, 0.9);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    
+    /* 核心：过渡动画 (宽度、高度、背景、圆角全部平滑过渡) */
+    /* cubic-bezier 实现类似弹簧的 Q 弹展开效果 */
+    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    
+    z-index: 300;
+    overflow: hidden; /* 隐藏溢出内容 */
+}
+
+/* --- 激活状态 (展开) --- */
+.chat-widget.active {
+    /* 展开成一个大矩形面板 */
+    width: 280px;
+    height: 280px; /* 根据内容自动撑开的高度 */
+    border-radius: 24px; /* 圆角变小 */
+    
+    /* 背景变深，适应菜单显示 */
+    background: rgba(20, 20, 35, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+/* --- 内部元素 1: 图标 (💬) --- */
+.chat-icon {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    cursor: pointer;
+    position: absolute;
+    top: 0; left: 0;
+    
+    /* 图标的淡入淡出动画 */
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* 当展开时，图标隐身并旋转 */
+.chat-widget.active .chat-icon {
+    opacity: 0;
+    transform: scale(0.5) rotate(90deg);
+    pointer-events: none; /* 防止误触 */
+}
+
+/* --- 内部元素 2: 网格菜单 --- */
+.chat-grid {
+    /* 绝对定位撑满容器 */
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    
+    /* 网格布局 */
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    align-content: center; /* 垂直居中 */
+    
+    /* 默认隐藏 (透明 + 缩小) */
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.4s ease;
+    pointer-events: none;
+}
+
+/* 当展开时，网格显现 */
+.chat-widget.active .chat-grid {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+    /* 延迟一点显示，等盒子展开后再出来，更自然 */
+    transition-delay: 0.1s; 
+}
+
+/* --- 表情按钮样式 --- */
+.emoji-btn {
+    font-size: 32px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    cursor: pointer;
+    padding: 5px;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.emoji-btn:active {
+    transform: scale(0.9);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.emoji-divider {
+    grid-column: span 3;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.1);
+    margin: 5px 0;
+}
+
+
+/* --- 8. 皇室战争气泡 (Q弹升级版) --- */
+.emote-bubble {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 14px; 
+    padding: 6px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    
+    z-index: 100; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center;
+    min-width: 64px; 
+    min-height: 64px;
+
+    /* ★★★ 核心修改 1: 设置变换原点 ★★★ */
+    /* 设置为 "left bottom" (左下角)，让气泡看起来是从头像旁边“冒”出来的 */
+    transform-origin: 0% 100%; 
+
+    /* ★★★ 核心修改 2: 应用果冻动画 ★★★ */
+    /* 0.6s 是动画时长，ease-out 让结束时更顺滑 */
+    animation: jellyPop 0.6s ease-out forwards;
+}
+
+/* ★★★ 核心修改 3: 定义 Q 弹关键帧 ★★★ */
+@keyframes jellyPop {
+    0% { 
+        transform: scale(0); 
+        opacity: 0; 
+    }
+    40% { 
+        /* 第一次冲刺：放大到 1.15 倍 (超调) */
+        transform: scale(1.15); 
+        opacity: 1; 
+    }
+    60% { 
+        /* 回弹：缩小到 0.95 倍 */
+        transform: scale(0.95); 
+    }
+    80% { 
+        /* 二次稳定：稍微大一点 1.05 倍 */
+        transform: scale(1.05); 
+    }
+    100% { 
+        /* 最终停在正常大小 */
+        transform: scale(1); 
+        opacity: 1; 
+    }
+}
+
+/* 小三角指向 (保持不变) */
+.emote-bubble::after { content: ''; position: absolute; width: 0; height: 0; border-style: solid; }
+
+.bubble-enemy { left: 110%; top: 0; border: 2px solid #ffaaaa; }
+.bubble-enemy::after { left: -8px; top: 50%; transform: translateY(-50%); border-width: 8px 8px 8px 0; border-color: transparent #ffaaaa transparent transparent; }
+
+.bubble-self { left: 110%; top: 0; border: 2px solid #aaddff; }
+.bubble-self::after { left: -8px; top: 50%; transform: translateY(-50%); border-width: 8px 8px 8px 0; border-color: transparent #aaddff transparent transparent; }
+
+/* 气泡内表情的动态 (保持不变) */
+.emote-content { font-size: 38px; display: inline-block; }
+
+.anim-bounce { animation: squashBounce 1s infinite; }
+@keyframes squashBounce {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    40% { transform: translateY(-12px) scale(0.9, 1.1); }
+    60% { transform: translateY(0) scale(1.1, 0.9); }
+}
+
+.anim-wobble { animation: wobble 1.2s infinite; }
+@keyframes wobble { 
+    0% { transform: rotate(0deg); } 
+    25% { transform: rotate(-15deg) scale(1.1); } 
+    75% { transform: rotate(15deg) scale(1.1); } 
+    100% { transform: rotate(0deg); } 
+}
+
+.anim-pulse { animation: heartBeat 1s infinite; }
+@keyframes heartBeat {
+    0% { transform: scale(1); }
+    15% { transform: scale(1.3); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+}
+
+.anim-spin { animation: spin 1.5s infinite linear; }
+@keyframes spin { 100% { transform: rotate(360deg); } }
+
+.emote-bubble::after { content: ''; position: absolute; width: 0; height: 0; border-style: solid; }
+.bubble-enemy { left: 110%; top: 0; border: 2px solid #ffaaaa; }
+.bubble-enemy::after { left: -8px; top: 50%; transform: translateY(-50%); border-width: 8px 8px 8px 0; border-color: transparent #ffaaaa transparent transparent; }
+.bubble-self { left: 110%; top: 0; border: 2px solid #aaddff; }
+.bubble-self::after { left: -8px; top: 50%; transform: translateY(-50%); border-width: 8px 8px 8px 0; border-color: transparent #aaddff transparent transparent; }
+
+/* 优化后的动态表情动画 (Q弹感) */
+.emote-content { font-size: 38px; display: inline-block; }
+
+/* 挤压跳动 */
+.anim-bounce { animation: squashBounce 1s infinite; }
+@keyframes squashBounce {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    40% { transform: translateY(-12px) scale(0.9, 1.1); }
+    60% { transform: translateY(0) scale(1.1, 0.9); }
+}
+/* 旋转摇摆 */
+.anim-wobble { animation: wobble 1.2s infinite; }
+@keyframes wobble { 
+    0% { transform: rotate(0deg); } 
+    25% { transform: rotate(-15deg) scale(1.1); } 
+    75% { transform: rotate(15deg) scale(1.1); } 
+    100% { transform: rotate(0deg); } 
+}
+/* 心跳脉冲 */
+.anim-pulse { animation: heartBeat 1s infinite; }
+@keyframes heartBeat {
+    0% { transform: scale(1); }
+    15% { transform: scale(1.3); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+}
+/* 疯狂旋转 */
+.anim-spin { animation: spin 1.5s infinite linear; }
+@keyframes spin { 100% { transform: rotate(360deg); } }
+
+
+/* --- 9. 特效 --- */
+.projectile-emoji { position: fixed; z-index: 9999; pointer-events: none; will-change: transform; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3)); }
+.particle { position: fixed; pointer-events: none; z-index: 9900; animation: fadeUp 1.5s ease-out forwards; }
+@keyframes fadeUp { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } 100% { transform: translate(-50%, -150px) scale(1.5); opacity: 0; } }
+.particle-boom { animation: boom 0.6s ease-out forwards; }
+@keyframes boom { 0% { transform: translate(-50%, -50%) scale(0.1); opacity: 1; } 50% { opacity: 1; filter: brightness(2); } 100% { transform: translate(-50%, -50%) scale(3); opacity: 0; } }
+.particle-cloud { animation: drift 2.5s ease-out forwards; }
+@keyframes drift { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0.8; } 100% { transform: translate(-50%, -100px) scale(2.5); opacity: 0; } }
+
+/* public/style.css */
+
+/* ... 前面代码不变 ... */
+
+/* --- 游戏操作控件 (交互升级版) --- */
+.controls { 
+    display: flex; 
+    gap: 15px; /* 减小一点间距，方便位移动画计算 */
+    margin-bottom: 20px; 
+    z-index: 20; 
+    align-items: center; 
+    justify-content: center;
+    min-height: 100px;
+    position: relative; /* 为位移做参照 */
+}
+.hidden { display: none !important; }
+
+.btn-move { 
+    width: 72px; 
+    height: 72px; 
+    border-radius: 50%; 
+    
+    /* 蓝色液态玻璃 */
+    background: rgba(60, 120, 255, 0.15);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(120, 180, 255, 0.3);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), inset 0 0 15px rgba(255,255,255,0.05);
+    
+    font-size: 30px; 
+    cursor: pointer; 
+    
+    /* 核心：所有属性平滑过渡 */
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); /* 带有回弹效果的贝塞尔曲线 */
+    
+    /* 默认开启悬浮动画 */
+    animation: float 3s ease-in-out infinite;
+}
+
+/* 不同按钮错开浮动时间，看起来更自然 */
+.btn-move:nth-child(1) { animation-delay: 0s; }
+.btn-move:nth-child(2) { animation-delay: 0.2s; }
+.btn-move:nth-child(3) { animation-delay: 0.4s; }
+
+/* --- 悬浮动画 --- */
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* --- 交互状态：未被选中的 (让位、变暗) --- */
+.controls.selecting .btn-move:not(.selected) {
+    transform: scale(0.7) translateY(10px); /* 变小下沉 */
+    opacity: 0.4; /* 变暗 */
+    filter: grayscale(0.6); /* 变灰 */
+    background: rgba(255, 255, 255, 0.05);
+    animation: none; /* 停止浮动 */
+}
+
+/* --- 交互状态：被选中的 (居中、变亮) --- */
+.controls.selecting .btn-move.selected {
+    opacity: 1;
+    background: rgba(60, 120, 255, 0.4); /* 颜色加深 */
+    box-shadow: 0 0 30px rgba(60, 100, 255, 0.6), inset 0 0 20px rgba(255, 255, 255, 0.3);
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    z-index: 10; /* 浮在最上面 */
+    animation: pulseSelected 1.5s infinite; /* 呼吸提示用户再次点击 */
+}
+
+/* 被选中时的呼吸提示 */
+@keyframes pulseSelected {
+    0% { box-shadow: 0 0 30px rgba(60, 100, 255, 0.6); }
+    50% { box-shadow: 0 0 50px rgba(60, 100, 255, 0.9); }
+    100% { box-shadow: 0 0 30px rgba(60, 100, 255, 0.6); }
+}
+
+/* --- 核心：动态位移逻辑 (Magic Move) --- */
+/* 假设按钮排列是 [0:拳头] [1:剪刀] [2:布] */
+/* 间距(gap)15px + 宽度72px = 87px (大概位移距离) */
+
+/* 1. 选中左边的(拳头)：拳头右移，剪刀左移 */
+.controls.sel-rock .btn-move:nth-child(1) { transform: translateX(87px) scale(1.3); } /* 移到中间 */
+.controls.sel-rock .btn-move:nth-child(2) { transform: translateX(-87px) scale(0.7); } /* 让位到左边 */
+.controls.sel-rock .btn-move:nth-child(3) { transform: scale(0.7); } /* 右边的不动，只变小 */
+
+/* 2. 选中中间的(剪刀)：剪刀原地放大，两边缩小 */
+.controls.sel-scissors .btn-move:nth-child(2) { transform: scale(1.3); } 
+/* 两边的只要缩放，不需要位移 */
+
+/* 3. 选中右边的(布)：布左移，剪刀右移 */
+.controls.sel-paper .btn-move:nth-child(3) { transform: translateX(-87px) scale(1.3); } /* 移到中间 */
+.controls.sel-paper .btn-move:nth-child(2) { transform: translateX(87px) scale(0.7); } /* 让位到右边 */
+.controls.sel-paper .btn-move:nth-child(1) { transform: scale(0.7); } /* 左边的不动，只变小 */
+
+
+/* ... 后面代码不变 ... */

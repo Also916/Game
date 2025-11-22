@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>红蓝对决</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="game-container">
+        <!-- 上半部分：敌方 (红色) -->
+        <div class="zone opponent-zone">
+            <!-- 分数牌：现位于左上角 -->
+            <div class="info-tag">
+                <span>ENEMY</span> 
+                <span id="op-score" style="font-size: 18px;">0</span>
+            </div>
+            
+            <div style="position: relative;">
+                <div id="op-avatar" class="big-icon">🐼</div>
+                <div id="op-bubble-anchor" style="position:absolute; top:0; right:0; width:100%; height:100%; pointer-events:none;"></div>
+            </div>
+        </div>
+
+        <!-- 下半部分：我方 (蓝色) -->
+        <div class="zone player-zone">
+            <!-- 分数牌：现位于左上角 (分割线下方) -->
+            <div class="info-tag">
+                <span>ME</span>
+                <span id="my-score" style="font-size: 18px;">0</span>
+            </div>
+
+            <div id="my-display" class="my-result-display"></div>
+
+            <!-- 游戏按钮：位于中间，不再被聊天遮挡 -->
+            <div id="my-controls" class="controls">
+                <button class="btn-move" onclick="sendMove('rock')">👊</button>
+                <button class="btn-move" onclick="sendMove('scissors')">✌️</button>
+                <button class="btn-move" onclick="sendMove('paper')">🖐️</button>
+            </div>
+            
+            <div style="position: relative;">
+                <div id="my-avatar" class="small-avatar">🐹</div>
+                <div id="my-bubble-anchor" style="position:absolute; top:0; right:0; width:100%; height:100%; pointer-events:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 中间 HUD：绝对居中，不遮挡左侧分数 -->
+    <div class="center-hud" id="main-status">连接中...</div>
+
+    <!-- ★★★ 新的形变聊天组件 ★★★ -->
+    <!-- 初始状态是一个圆球，点击后展开 -->
+    <div class="chat-widget" id="chat-widget">
+    
+        <!-- 1. 收起状态显示的图标 -->
+        <div class="chat-icon" onclick="toggleChat()">💬</div>
+    
+        <!-- 2. 展开状态显示的网格 (默认隐藏) -->
+        <div class="chat-grid">
+            <button class="emoji-btn" onclick="sendEmoji('😂')">😂</button>
+            <button class="emoji-btn" onclick="sendEmoji('😭')">😭</button>
+            <button class="emoji-btn" onclick="sendEmoji('😡')">😡</button>
+            <button class="emoji-btn" onclick="sendEmoji('🤔')">🤔</button>
+            <button class="emoji-btn" onclick="sendEmoji('🤪')">🤪</button>
+            <button class="emoji-btn" onclick="sendEmoji('😎')">😎</button>
+        
+            <!-- 分割线 -->
+            <div class="emoji-divider"></div>
+        
+            <button class="emoji-btn" onclick="sendEmoji('💩')">💩</button>
+            <button class="emoji-btn" onclick="sendEmoji('💣')">💣</button>
+            <button class="emoji-btn" onclick="sendEmoji('🌹')">🌹</button>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
